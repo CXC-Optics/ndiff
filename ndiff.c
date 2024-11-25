@@ -351,6 +351,8 @@ compare_files(const char *infile1, const char *infile2)
     const char **f2parts;
     size_t n1;
     size_t n2;
+    int r1;
+    int r2;
 
     f1line = CNULL;		/* keep optimizers happy */
     f2line = CNULL;
@@ -358,8 +360,8 @@ compare_files(const char *infile1, const char *infile2)
     f2parts = &CNULL;
 
     NRLINE = 0;
-    while ((awk_getline(infile1, &f1line) > 0)
-	   && (awk_getline(infile2, &f2line) > 0))
+    while (((r1 = awk_getline(infile1, &f1line)) > 0)
+	   && ((r2 = awk_getline(infile2, &f2line)) > 0))
     {
 	NRLINE++;
 	n1 = awk_split(f1line, &f1parts, CNULL);
@@ -377,6 +379,16 @@ compare_files(const char *infile1, const char *infile2)
 	awk_free_table(f2parts, n2);
 	awk_free_string(f1line);
 	awk_free_string(f2line);
+    }
+    if ( r1 < 0 )
+    {
+      warning( "input file ", infile1, " does not exist" );
+      Error_Count++;
+    }
+    if ( r2 < 0 )
+    {
+      warning( "input file ", infile2, " does not exist" );
+      Error_Count++;
     }
     if (QUIET == 0)
     {
