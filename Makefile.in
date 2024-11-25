@@ -60,9 +60,9 @@ DATE		= @DATE@
 ### Installation locations
 
 prefix		= @prefix@
-bindir		= $(prefix)/bin
-catdir		= $(prefix)/man/cat$(manext)
-mandir		= $(prefix)/man/man$(manext)
+bindir		= @exec_prefix@/bin
+catdir		= @mandir@/cat$(manext)
+mandir		= @mandir@/man$(manext)
 manext		= 1
 shrlibdir	= $(shrlibtop)/$(PROGNAME)-$(VERSION)
 shrlibtop       = $(prefix)/share/lib/$(PROGNAME)
@@ -491,10 +491,20 @@ $(PROGNAME).zoo:	$(DISTFILES)
 check:	check-install-tmp check-runs check-uninstall-tmp
 
 check-install-tmp:
-	@-$(MKDIR) $(TMPINSTDIR) $(TMPINSTDIR)/bin $(TMPINSTDIR)/man \
-		$(TMPINSTDIR)/man/man1 $(TMPINSTDIR)/share \
-		$(TMPINSTDIR)/share/lib $(TMPINSTDIR)/share/lib/$(PROGNAME)
-	@$(MAKE) install prefix=$(TMPINSTDIR) >/dev/null
+	prefix=$(TMPINSTDIR); \
+	exec_prefix="$$prefix/"`echo '@exec_prefix@' | sed 's:@prefix@::'`; \
+	bindir=$$exec_prefix/bin; \
+	mandir=$$prefix/man; \
+	catdir=$$prefix/cat; \
+	$(MKDIR) $(TMPINSTDIR) $$bindir $(TMPINSTDIR)/man \
+		$$mandir/man1 $$catdir/cat1 $(TMPINSTDIR)/share \
+		$(TMPINSTDIR)/share/lib $(TMPINSTDIR)/share/lib/$(PROGNAME) && \
+	$(MAKE) install \
+		prefix=$$prefix \
+		exec_prefix=$$exec_prefix \
+		bindir=$$bindir \
+		mandir=$$mandir \
+		catdir=$$catdir
 
 # Because jar seems to have problems with empty directories, we have a copy
 # of the *.opt files in test/okay/check??? and in test/check???.
@@ -511,12 +521,15 @@ check-runs:
 	esac ; \
 	echo This version of $(PROGNAME) has been built with $$PRECISION arithmetic.
 	@echo ========================================================================
-	@-cd test ; \
+	@prefix=$(TMPINSTDIR); \
+	exec_prefix="$$prefix/"`echo '@exec_prefix@' | sed 's:@prefix@::'`; \
+	bindir=$$exec_prefix/bin; \
+	cd test ; \
 	for f in $(CHECKNAMES) ; \
 	do \
 		echo ============ $$f: $(PROGNAME) `cat $$f.opt` ; \
 		$(MKDIR) $$f 2>/dev/null; \
-		$(TMPINSTDIR)/bin/$(PROGNAME) --quick --logfile $$f.err \
+		$$bindir/$(PROGNAME) --quick --logfile $$f.err \
 			--outfile $$f.out `cat $$f.opt` $$f.in1 $$f.in2 ; \
 		if $(CMP) -s $(CHECKOKAY)/$$f.err $$f.err ; \
 		then \
