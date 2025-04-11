@@ -340,7 +340,7 @@ CHECKOPTFILES   = check001.opt check002.opt check003.opt check004.opt \
 
 CHECKNAMES	= $(CHECKOPTFILES:.opt=)
 
-CONFIGINFILES   = config.hin configure.in $(PROGNAME).sin
+CONFIGINFILES   = config.hin configure.ac $(PROGNAME).sin
 
 DISTFILES       = ChangeLog COPYING INSTALL Makefile.in README README.AWK \
 		  README.QUAD mkdir.sh $(CHECKFILES) $(CONFIGINFILES) \
@@ -590,7 +590,7 @@ clobber:	distclean
 ### While this step requires autoconf and autoheader, it should only
 ### ever be used at the developer's site, where it is universally
 ### available.
-configure:	configure.in
+configure:	configure.ac
 	$(AUTOHEADER)
 	$(AUTOCONF)
 
