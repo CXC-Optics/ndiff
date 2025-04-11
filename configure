@@ -2317,8 +2317,8 @@ ac_config_headers="$ac_config_headers config.h:config.hin"
 
 DATE=10-Dec-2000
 
-VERSION=2.00
-VERSIONREGEXP=2[.]00
+VERSION=2.01
+VERSIONREGEXP=2[.]01
 
 
 
