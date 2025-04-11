@@ -612,6 +612,7 @@ html:	$(HTMLFILES)
 install:	install-exe install-shrlib install-man install-show
 
 install-exe:	uninstall-exe
+	$(MKDIR) $(bindir)
 	if test -f $(PROGNAME) ; \
 	then \
 		$(CP) $(PROGNAME) $(bindir)/$(PROGNAME) ; \
@@ -638,6 +639,7 @@ install-ftp:	dist
 	$(LS) -l $(FTPDIR)/$(PROGNAME)*
 
 install-man:	uninstall-man
+	$(MKDIR) $(mandir)
 	for f in $(MANFILES) ; \
 	do \
 		g=`basename $$f .man` ; \
