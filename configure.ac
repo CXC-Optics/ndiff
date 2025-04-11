@@ -2,9 +2,10 @@ dnl Copyright (C) 2000 Nelson H. F. Beebe
 dnl See the file ndiff.sin for a full copyright notice.
 dnl
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT(ndiff.c)
+AC_INIT
+AC_CONFIG_SRCDIR([ndiff.c])
 
-AC_CONFIG_HEADER(config.h:config.hin)
+AC_CONFIG_HEADERS([config.h:config.hin])
 
 DATE=10-Dec-2000
 AC_SUBST(DATE)
@@ -86,7 +87,8 @@ AC_CHECK_PROGS(ZIP,		zip)
 AC_CHECK_PROGS(ZOO,		zoo)
 
 dnl Checks for header files.
-AC_HEADER_STDC
+AC_PROG_EGREP
+
 
 dnl Do NOT use this test for const: it gets the wrong answer for C++,
 dnl and this code is written for ANSI/ISO Standard C anyway.
@@ -99,66 +101,67 @@ AC_TYPE_SIZE_T
 
 if test -z "$fp_package"
 then
-	AC_CACHE_CHECK([GNU multiple-precision library (gmp)],ac_cv_have_gmp,
-		OLDCFLAGS="$CFLAGS"
-		OLDLIBS=$LIBS
-		if test "x$prefix" != xNONE
-		then
-			CFLAGS="$CFLAGS -I$prefix/include"
-			LIBS="$LIBS -L$prefix/lib -lgmp"
-		else
-			CFLAGS="$CFLAGS -I$ac_default_prefix/include"
-			LIBS="$LIBS -L$ac_default_prefix/lib -lgmp"
-		fi
-		AC_TRY_LINK(
-			[#include <gmp.h>],
-			[mpf_t x; mpf_init(x);],
-			[ac_cv_have_gmp=yes],
-			[ac_cv_have_gmp=no])
-		if test "$ac_cv_have_gmp" = "yes"
-		then
-			ac_cv_c_long_double=no
-			AC_DEFINE(HAVE_GMP)
-			fp_package=gmp
-		else
-			CFLAGS=$OLDCFLAGS
-			LIBS=$OLDLIBS
-		fi
-	)
+    AC_CACHE_CHECK([GNU multiple-precision library (gmp)],ac_cv_have_gmp,
+            OLDCFLAGS="$CFLAGS"
+            OLDLIBS=$LIBS
+            if test "x$prefix" != xNONE
+            then
+                    CFLAGS="$CFLAGS -I$prefix/include"
+                    LIBS="$LIBS -L$prefix/lib -lgmp"
+            else
+                    CFLAGS="$CFLAGS -I$ac_default_prefix/include"
+                    LIBS="$LIBS -L$ac_default_prefix/lib -lgmp"
+            fi
+            AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <gmp.h>]], [[mpf_t x; mpf_init(x);]])],[ac_cv_have_gmp=yes],[ac_cv_have_gmp=no])
+            if test "$ac_cv_have_gmp" = "yes"
+            then
+                    ac_cv_type_long_double_wider=no
+                    AC_DEFINE(HAVE_GMP)
+                    fp_package=gmp
+            else
+                    CFLAGS=$OLDCFLAGS
+                    LIBS=$OLDLIBS
+            fi
+    )
 
-	dnl The built-in test for long double fails for C++ compilers because
-	dnl of a missing exit() prototype, sigh..., so we create our own,
-	dnl using very similar code.  However, we change the < to <= in the
-	dnl return statement, so as to catch the several implementations that
-	dnl treat long double like double, so as not to confuse the user who
-	dnl believes the code has been built for quadruple precision.
-	dnl AC_C_LONG_DOUBLE
-	if test "$ac_cv_have_gmp" = "no"
-	then
-		AC_MSG_CHECKING(for long double)
-		AC_TRY_RUN(
-		    [
-			#include "confdefs.h"
-			int main() 
-			{
-			    /* The Stardent Vistra knows sizeof(long double), but does not support it.  */
-			    long double foo = 0.0;
-			    /* On Ultrix 4.3 cc, long double is 4 and double is 8.  */
-			    return (sizeof(long double) <= sizeof(double)); 
-			}
-		    ],
-		    [ac_cv_c_long_double=yes],[ac_cv_c_long_double=no]
-		)
-		if test $ac_cv_c_long_double = yes
-		then
-		    fp_package=ldb
-		    AC_DEFINE(HAVE_LONG_DOUBLE)
-		fi
-		AC_MSG_RESULT($ac_cv_c_long_double)
-	fi
+    dnl The built-in test for long double fails for C++ compilers because
+    dnl of a missing exit() prototype, sigh..., so we create our own,
+    dnl using very similar code.  However, we change the < to <= in the
+    dnl return statement, so as to catch the several implementations that
+    dnl treat long double like double, so as not to confuse the user who
+    dnl believes the code has been built for quadruple precision.
+
+    AC_TYPE_LONG_DOUBLE_WIDER
+    if test $ac_cv_type_long_double_wider = yes; then
+      AC_DEFINE([HAVE_LONG_DOUBLE],[1],[Define to 1 if the type 'long double' works and has more range or precision than 'double'.])
+    fi
+  
+  
+    if test "$ac_cv_have_gmp" = "no"
+    then
+            AC_MSG_CHECKING(for long double)
+            AC_RUN_IFELSE([AC_LANG_SOURCE([[
+                    #include "confdefs.h"
+                    int main() 
+                    {
+                        /* The Stardent Vistra knows sizeof(long double), but does not support it.  */
+                        long double foo = 0.0;
+                        /* On Ultrix 4.3 cc, long double is 4 and double is 8.  */
+                        return (sizeof(long double) <= sizeof(double)); 
+                    }
+                ]])],[ac_cv_type_long_double_wider=yes],[ac_cv_type_long_double_wider=no
+            ],[])
+            if test $ac_cv_type_long_double_wider = yes
+            then
+                fp_package=ldb
+                AC_DEFINE(HAVE_LONG_DOUBLE)
+            fi
+            AC_MSG_RESULT($ac_cv_type_long_double_wider)
+    fi
+
 elif test $fp_package = gmp
 then
-	AC_DEFINE(HAVE_GMP)
+	AC_DEFINE([HAVE_GMP],1,[define if GMP is available)])
 elif test $fp_package = ldb
 then
 	AC_DEFINE(HAVE_LONG_DOUBLE)
@@ -181,7 +184,8 @@ CFLAGS="`echo $CFLAGS | sed -e 's/-g //g' -e 's/ -g$//g' -e 's/^-g$//'`"
 dnl Remove -O2 from CFLAGS gratuitously inserted by configure.
 CFLAGS="`echo $CFLAGS | sed -e 's/-O2 //g' -e 's/ -O2$//g' -e 's/^-O2$//'`"
 
-AC_OUTPUT(Makefile ndiff.sh:ndiff.sin)
+AC_CONFIG_FILES([Makefile ndiff.sh:ndiff.sin])
+AC_OUTPUT
 
 dnl Make the shell scripts executable, and all generated files, non-writable
 chmod 555 ndiff.sh
