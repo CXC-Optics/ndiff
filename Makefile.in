@@ -9,7 +9,6 @@
 ###	$(PROGNAME).jar
 ###	$(PROGNAME).tar
 ###	$(PROGNAME).zip
-###	$(PROGNAME).zoo
 ###	check
 ###	check-ndiff
 ###	clean
@@ -181,8 +180,6 @@ TGRIND		= @TGRIND@
 UNZIP		= @UNZIP@
 
 ZIP		= @ZIP@
-
-ZOO		= @ZOO@
 
 ###=====================================================================
 ### Compiler flags:
@@ -479,12 +476,6 @@ $(PROGNAME).zip:	$(DISTFILES)
 	$(UNZIP) -v $(PROGNAME)-$(VERSION).zip >$(PROGNAME)-$(VERSION).zip-lst
 	$(LN) $(PROGNAME)-$(VERSION).zip $(PROGNAME).zip
 
-$(PROGNAME).zoo:	$(DISTFILES)
-	-$(RM) $(PROGNAME)*.zoo $(PROGNAME)*.zoo-lst
-	$(ZOO) a $(PROGNAME)-$(VERSION).zoo $(DISTFILES)
-	$(ZOO) v $(PROGNAME)-$(VERSION).zoo >$(PROGNAME)-$(VERSION).zoo-lst
-	$(LN) $(PROGNAME)-$(VERSION).zoo $(PROGNAME).zoo
-
 # Because a good bit of the command-line processing is done in the
 # shell script interface to ndiff.awk, we need to make the checks
 # using a temporarily-installed version of the program.
@@ -577,7 +568,6 @@ cleandist:
 	-$(RM) $(PROGNAME)*.jar $(PROGNAME)*.jar-lst
 	-$(RM) $(PROGNAME)*.tar $(PROGNAME)*.tar-lst
 	-$(RM) $(PROGNAME)*.zip $(PROGNAME)*.zip-lst
-	-$(RM) $(PROGNAME)*.zoo $(PROGNAME)*.zoo-lst
 
 cleandocs:
 	-$(RM) $(HTMLFILES)
@@ -594,7 +584,7 @@ configure:	configure.ac
 	$(AUTOHEADER)
 	$(AUTOCONF)
 
-dist:	docs $(PROGNAME).jar $(PROGNAME).tar $(PROGNAME).zip $(PROGNAME).zoo
+dist:	docs $(PROGNAME).jar $(PROGNAME).tar $(PROGNAME).zip
 
 distclean:	mostlyclean cleandist
 	-$(RM) config.cache config.h config.log config.status Makefile $(PROGNAME).sh
@@ -634,8 +624,6 @@ install-ftp:	dist
 	$(JAR) tvf $(PROGNAME)-$(VERSION).jar >$(FTPDIR)/$(PROGNAME)-$(VERSION).jar-lst 2>&1
 	$(CP) $(PROGNAME)-$(VERSION).zip $(FTPDIR)
 	$(CP) $(PROGNAME)-$(VERSION).zip-lst $(FTPDIR)
-	$(CP) $(PROGNAME)-$(VERSION).zoo $(FTPDIR)
-	$(CP) $(PROGNAME)-$(VERSION).zoo-lst $(FTPDIR)
 	$(LS) -l $(FTPDIR)/$(PROGNAME)*
 
 install-man:	uninstall-man
