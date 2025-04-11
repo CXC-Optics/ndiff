@@ -6,6 +6,8 @@
 
 	* ndiff.c: warn and exit with error if input files do not exist
 
+	* GMP test results are slightly different.
+
 	* configure.ac, Makefile.in: update to current autoconf standards,
 	  remove .zoo distribution target
 
