@@ -1,6 +1,14 @@
 %% /u/sy/beebe/src/ndiff/ndiff-2.00/ChangeLog, Sun Dec 10 09:21:44 2000
 %% Edit by Nelson H. F. Beebe <beebe@math.utah.edu>
 
+2025-04-11  Diab Jerius <djerius@cfa.harvard.edu>
+	* Release 2.01
+
+	* ndiff.c: warn and exit with error if input files do not exist
+
+	* configure.ac, Makefile.in: update to current autoconf standards,
+	  remove .zoo distribution target
+
 2000-12-10  Nelson H. F. Beebe  <beebe@math.utah.edu>
 
 	* Release 2.00: Final version.
