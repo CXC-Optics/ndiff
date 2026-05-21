@@ -950,7 +950,7 @@ awk_substr(const char *source, awk_int_t start, awk_int_t length)
 
     t = awk_padstr("", n);
     if (n > 0)
-	(void)strncpy(t, &source[start - 1], n);
+	(void)memcpy(t, &source[start - 1], n);
     t[n] = '\0';
 
     return ((const char *)t);
