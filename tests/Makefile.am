@@ -19,19 +19,12 @@ EXTRA_DIST += \
 	%D%/okay-dbl \
 	%D%/okay-gmp \
 	%D%/okay-ldb \
+	%D%/okay-ldb80 \
 	$(addprefix %D%/, check001 check002 check003 check004 check005 check006 \
 		check007 check008 check009 check010 check011 check012 check013 \
 		check014 check015 check016 check017 check018 check019 check020 \
 		check021 check022 check023 check024 check025 check026)
 
-EXTRA_DIST += %D%/okay-dbl %D%/okay-gmp %D%/okay-ldb $(addprefix %D%/, $(%C%_check_subdirs))
-
-.PHONY: clean-local-tests
-clean-local-tests:
-	rm -f %D%/*.err
-	rm -f %D%/okay-dbl/*.err
-	rm -f %D%/okay-dbl/*.out
-	rm -f %D%/okay-gmp/*.err
-	rm -f %D%/okay-gmp/*.out
-	rm -f %D%/okay-ldb/*.err
-	rm -f %D%/okay-ldb/*.out
+# Use a specific target for cleaning to avoid clean-local collisions
+clean-tests:
+	-rm -f %D%/*.err %D%/*.out

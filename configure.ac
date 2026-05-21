@@ -101,7 +101,6 @@ then
             if test $ac_cv_type_long_double_wider = yes
             then
                 fp_package=ldb
-                AC_DEFINE(HAVE_LONG_DOUBLE)
             fi
             AC_MSG_RESULT($ac_cv_type_long_double_wider)
     fi
@@ -109,17 +108,32 @@ then
 elif test $fp_package = gmp
 then
 	AC_DEFINE([HAVE_GMP],1,[define if GMP is available)])
-elif test $fp_package = ldb
-then
-	AC_DEFINE(HAVE_LONG_DOUBLE)
 fi
 
 if test -z "$fp_package"
 then
 	fp_package=dbl
-elif test $fp_package = gmp
+elif test "$fp_package" = "gmp"
 then
 	LIBS="$LIBS -lgmp"
+elif test "$fp_package" = "ldb"
+then
+    AC_MSG_CHECKING([if long double has 80 bits of precision (x87)])
+    AC_RUN_IFELSE([AC_LANG_SOURCE([[
+        #include <float.h>
+        int main() {
+            return (LDBL_MANT_DIG == 64) ? 0 : 1;
+        }
+    ]])],[
+        fp_package=ldb80
+        AC_MSG_RESULT([yes])
+    ],[
+        AC_MSG_RESULT([no])
+    ],[
+        fp_package=ldb
+        AC_MSG_RESULT([cross-compiling, assuming 128-bit])
+    ])
+    AC_DEFINE(HAVE_LONG_DOUBLE)
 fi
 
 CHECKOKAY=okay-$fp_package
