@@ -230,9 +230,6 @@ static void compare_files(const char *infile1, const char *infile2);
 static void compare_some(const char *f1line, const char *f2line,
 			 const char *f1parts[], const char *f2parts[],
 			 size_t n);
-static void compare_some(const char *f1line, const char *f2line,
-			 const char *f1parts[], const char *f2parts[],
-			 size_t n);
 static int diff_field(const char *field1, const char *field2, size_t nfield);
 static void do_args(int argc, char *argv[]);
 static size_t do_one_arg(const char *this_arg, const char *next_arg);
