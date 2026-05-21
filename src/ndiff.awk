@@ -50,6 +50,10 @@
 ###  }
 ### ====================================================================
 
+# SPDX-FileCopyrightText: 2000 Nelson H. F. Beebe <beebe@math.utah.edu>
+#
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 BEGIN \
 {
     initialize()

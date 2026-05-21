@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2000 Nelson H. F. Beebe <beebe@math.utah.edu>
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
 /***********************************************************************
  @C-file{
     author              = "Nelson H. F. Beebe",
@@ -5,6 +11,7 @@
     date                = "10 December 2000",
     time                = "07:53:44 MST",
     filename            = "awklib.c",
+
     address             = "Center for Scientific Computing
 			   University of Utah
 			   Department of Mathematics, 322 INSCC
