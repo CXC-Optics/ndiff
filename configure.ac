@@ -2,28 +2,21 @@ dnl Copyright (C) 2000 Nelson H. F. Beebe
 dnl See the file ndiff.sin for a full copyright notice.
 dnl
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT
-AC_CONFIG_SRCDIR([ndiff.c])
+AC_INIT([ndiff], [2.01], [beebe@math.utah.edu])
+AC_CONFIG_AUX_DIR([build-aux])
+AM_INIT_AUTOMAKE([ foreign subdir-objects silent-rules color-tests parallel-tests ])
+AC_CONFIG_SRCDIR([src/ndiff.c])
 
-AC_CONFIG_HEADERS([config.h:config.hin])
+AC_CONFIG_HEADERS([config.h])
 
 DATE=10-Dec-2000
 AC_SUBST(DATE)
+AC_DEFINE_UNQUOTED([DATE], ["$DATE"], [Date of release])
 VERSION=2.01
 VERSIONREGEXP=2[[.]]01
-AC_SUBST(VERSION)
 AC_SUBST(VERSIONREGEXP)
 
 dnl Checks for package options.
-dnl Normally, configure will choose the longest precision supported,
-dnl but the user can configure a particular choice with any of these
-dnl mutually-exclusive options:
-dnl	--with-gmp
-dnl	--with-double
-dnl	--with-long-double
-
-fp_package=
-
 AC_ARG_WITH(gmp,
 	[  --with-gmp              use GNU multiple-precision floating-point library],
 	[fp_package=gmp])
@@ -39,61 +32,23 @@ AC_ARG_WITH(long-double,
 dnl Checks for compiler
 AC_PROG_CC
 
-dnl Checks for support programs
-AC_CHECK_PROGS(AUTOCONF,	autoconf)
-AC_CHECK_PROGS(AUTOHEADER,	autoheader)
+AC_PROG_RANLIB
 
-dnl These must have a full pathname, because we will embed the
-dnl definitions not only in the Makefile, but also in the installed
-dnl scripts, which must be impervious to the PATH settings of all
-dnl users.
-AC_PATH_PROGS(AWK,		[mawk nawk gawk bawk awk])
+dnl Checks for support programs
+AC_PROG_AWK
+AC_PROG_GREP
+AC_PROG_EGREP
+AC_PROG_SED
+AC_PROG_LN_S
+AC_PROG_MKDIR_P
+AC_CHECK_PROGS(MAN2HTML,       man2html)
+
+AC_CHECK_PROGS(DISTILL,                [distill ps2pdf])
+AC_CHECK_PROGS(DITROFF,                [ditroff groff])
+
 AC_PATH_PROGS(SH,		[sh ksh bash])
 
-dnl We need to have the current directory first in the path, so that
-dnl any private script is found first (mkdir.sh handles the -p option
-dnl portably; some older mkdir commands do not support -p):
-AC_PATH_PROGS(MKDIR,		mkdir.sh mkdir,,$PWD:$PATH)
-
-AC_CHECK_PROGS(CAT,		cat)
-AC_CHECK_PROGS(CHECKNR,		[checknr echo])
-AC_CHECK_PROGS(CHECKSUM,	[checksum cat])
-AC_CHECK_PROGS(CHMOD,		chmod)
-AC_CHECK_PROGS(CMP,		cmp)
-AC_CHECK_PROGS(CP,		[scp rcp cp])
-AC_CHECK_PROGS(DEROFF,		deroff)
-AC_CHECK_PROGS(DIFF,		diff)
-AC_CHECK_PROGS(DISTILL,		[distill ps2pdf])
-AC_CHECK_PROGS(DITROFF,		[ditroff groff])
-AC_CHECK_PROGS(DW,		[dw echo])
-AC_CHECK_PROGS(ETAGS,		etags)
-AC_CHECK_PROGS(GREP,		grep)
-AC_CHECK_PROGS(GZIP,		[gzip compress])
-AC_CHECK_PROGS(ISPELL,		[ispell echo])
-AC_CHECK_PROGS(JAR,		[jar tar])
-AC_CHECK_PROGS(LN,		ln)
-AC_CHECK_PROGS(LS,		ls)
-AC_CHECK_PROGS(MAN2HTML,	man2html)
-AC_CHECK_PROGS(MV,		mv)
-AC_CHECK_PROGS(NROFF,		[nroff groff])
-AC_CHECK_PROGS(RM,		rm)
-AC_CHECK_PROGS(SED,		sed)
-AC_CHECK_PROGS(SORT,		sort)
-AC_CHECK_PROGS(SPELL,		spell)
-AC_CHECK_PROGS(TAR,		tar)
-AC_CHECK_PROGS(TGRIND,		tgrind)
-AC_CHECK_PROGS(UNZIP,		unzip)
-AC_CHECK_PROGS(ZIP,		zip)
-AC_CHECK_PROGS(ZOO,		zoo)
-
 dnl Checks for header files.
-AC_PROG_EGREP
-
-
-dnl Do NOT use this test for const: it gets the wrong answer for C++,
-dnl and this code is written for ANSI/ISO Standard C anyway.
-dnl AC_C_CONST
-
 AC_CHECK_HEADERS(ctype.h limits.h stddef.h stdio.h stdlib.h string.h)
 
 dnl Checks for typedefs, structures, and compiler characteristics.
@@ -124,18 +79,10 @@ then
             fi
     )
 
-    dnl The built-in test for long double fails for C++ compilers because
-    dnl of a missing exit() prototype, sigh..., so we create our own,
-    dnl using very similar code.  However, we change the < to <= in the
-    dnl return statement, so as to catch the several implementations that
-    dnl treat long double like double, so as not to confuse the user who
-    dnl believes the code has been built for quadruple precision.
-
     AC_TYPE_LONG_DOUBLE_WIDER
     if test $ac_cv_type_long_double_wider = yes; then
       AC_DEFINE([HAVE_LONG_DOUBLE],[1],[Define to 1 if the type 'long double' works and has more range or precision than 'double'.])
     fi
-  
   
     if test "$ac_cv_have_gmp" = "no"
     then
@@ -178,15 +125,6 @@ fi
 CHECKOKAY=okay-$fp_package
 AC_SUBST(CHECKOKAY)
 
-dnl Remove -g from CFLAGS gratuitously inserted by configure.
-CFLAGS="`echo $CFLAGS | sed -e 's/-g //g' -e 's/ -g$//g' -e 's/^-g$//'`"
-
-dnl Remove -O2 from CFLAGS gratuitously inserted by configure.
-CFLAGS="`echo $CFLAGS | sed -e 's/-O2 //g' -e 's/ -O2$//g' -e 's/^-O2$//'`"
-
-AC_CONFIG_FILES([Makefile ndiff.sh:ndiff.sin])
+AC_CONFIG_FILES([Makefile], [chmod 444 Makefile])
+AC_CONFIG_FILES([src/ndiff.sh:src/ndiff.sin], [chmod 555 src/ndiff.sh])
 AC_OUTPUT
-
-dnl Make the shell scripts executable, and all generated files, non-writable
-chmod 555 ndiff.sh
-chmod 444 Makefile

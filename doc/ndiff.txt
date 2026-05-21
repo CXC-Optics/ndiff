@@ -1,0 +1,501 @@
+4mNDIFF24m(1)                    General Commands Manual                   4mNDIFF24m(1)
+
+1mNAME0m
+       ndiff  -  compare putatively similar files, ignoring small numeric dif‐
+       ferences
+
+1mSYNOPSIS0m
+       1mndiff 22m[ 1m-?  22m] [ 1m-abserr 4m22mabserr24m ] [ 1m-author 22m] [ 1m-copyright 22m]
+             [ 1m-fields 4m22mn1a-n1b,n2,n3a-n3b,...24m  ] [ 1m-help 22m]
+             [ 1m-logfile 4m22mfilename24m ] [ 1m-minwidth 4m22mnnn24m ]
+             [ 1m-outfile 4m22mfilename24m ] [ 1m-precision 4m22mnumber-of-bits24m ]
+             [ 1m-quick 22m] [ 1m-quiet 22m] [ 1m-relerr 4m22mrelerr24m ]
+             [ 1m-separators 4m22mregexp24m ] [ 1m-silent 22m] [ 1m-version 22m]
+             [ 1m-www 22m] 4minfile124m 4minfile20m
+
+1mDESCRIPTION0m
+       When a numerical program is run  in  multiple  environments  (operating
+       systems, architectures, or compilers), assessing its consistency can be
+       a difficult task for a human, since small differences in numerical out‐
+       put values are expected.
+
+       Application of a file differencing utility, such as POSIX/UNIX 1mdiff22m(1),
+       will  generally produce voluminous output, often longer than the origi‐
+       nal files, and is thus not  useful.   The  lesser-known  UNIX  1mspiff22m(1)
+       utility,  while capable of handling numeric fields, suffers from exces‐
+       sively-long running times, and often terminates prematurely.
+
+       1mndiff 22mprovides a solution to this problem.  It compares two files  that
+       are expected to be identical, or at least, numerically similar.  It as‐
+       sumes  that lines consist of whitespace-separated fields of numeric and
+       non-numeric data.
+
+       A hyphen (minus sign) can be used in place of either input filename  to
+       represent  4mstdin24m,  allowing  one input stream to come from a UNIX pipe.
+       This is a common, but by no means universal, idiom in UNIX software  as
+       a workaround for the regrettable lack of standard names for the default
+       4mstdin24m  and  4mstdout24m  streams.  On some, but not all, UNIX systems, 4mstdin0m
+       can be named explicitly as 4m/dev/stdin24m or 4m/dev/fd/024m.
+
+       The default field separator characters can be modified with the  1m-sepa‐0m
+       1mrators  4m22mregexp24m command-line option, so that 1mndiff 22mcan also handle files
+       with, e.g., parenthesized complex numbers, and comma-separated  numbers
+       from  Fortran list-directed output.  However, because line breaking and
+       use of repeats counts in Fortran list-directed is implementation depen‐
+       dent, such files are not really suitable for cross-implementation  file
+       comparisons,  unless the lists are kept short enough to fit on a single
+       line.
+
+       1mndiff 22mexpects the files to contain the same number of lines; otherwise,
+       a diagnostic will be issued.  Unlike 1mdiff22m(1), this program cannot  han‐
+       dle inserted or deleted lines.
+
+       Also  unlike 1mdiff22m(1) (unless 1mdiff22m's 1m-b 22mand 1m-w 22moptions are used), white‐
+       space is 4mnot24m significant for 1mndiff22m, except that it  normally  separates
+       fields.
+
+       Lines  that differ in at least one field (as determined by the absolute
+       and/or relative tolerances, for numeric values, or  string  comparisons
+       otherwise)  are  reported  on 4mstdout24m in a 1mdiff22m(1) -style listing of the
+       form
+              4mnnn24mc4mnnn0m
+              < line from 4minfile10m
+              4m---24m field 4mn24m  absolute error 4mx.xxe-xx24m  relative error 4mx.xxe-xx24m [4mnn24m*(machine epsilon)]
+              > line from 4minfile20m
+       The first of these lines shows the line number twice, separated by  the
+       letter  4mc24m  (for change).  The second and fourth lines begin with a two-
+       character identifying prefix.  The third,  separator,  line  shows  the
+       field  number at which the difference was found; fields beyond that one
+       may also differ, but have not been checked.  If the differing field  is
+       numeric,  then  the  errors  found are also shown on that line.  If the
+       relative error is not too big, its value is also shown as a multiple of
+       the machine epsilon.
+
+       1mndiff 22mrecognizes the following patterns as valid numbers.  In the  pat‐
+       terns,  4m#24m  is  a string of one or more decimal digits, optionally sepa‐
+       rated by a nonsignificant underscore (as in the  Ada  programming  lan‐
+       guage),  4ms24m is an optional 4m+24m or 4m-24m sign, and 4mX24m is an exponent letter, one
+       of 4mD24m, 4md,24m 4mE24m, 4me,24m 4mQ24m, or 4mq24m:
+              s#      s#s#    s#Xs#          s#.     s#.s#   s#.Xs#
+
+              s#.#    s#.#s#  s#.#Xs#        s.#     s.#s#   s.#Xs#
+
+       The rigorous programming rule that determines whether a string  is  in‐
+       terpreted  as  a  floating-point  value is that it must match this very
+       complicated regular expression (the line  breaks  are  for  readability
+       only):
+              "^[-+]?([0-9](_?[0-9])*([.]?([0-9](_?[0-9])*)*)?|
+                  [.][0-9](_?[0-9])*+)
+                  ([DdEeQq]?[-+]?[0-9](_?[0-9])*)?$"
+
+       Thus, 4m12324m, 4m-1q-2724m, 4m.987d7724m, 4m3.14159_26535_89793_2384624m, and 4m.456-12324m are
+       all valid numbers.
+
+       Notably  absent  from this list are Fortran-style numbers with embedded
+       blanks (blanks are not significant in Fortran, except  in  string  con‐
+       stants).   If  your files contain such data, then you must convert them
+       to standard form first, if you want 1mndiff 22mto perform reliably.  In  the
+       interests of interlanguage data exchange, most modern Fortran implemen‐
+       tations  do  not output floating-point numbers with embedded spaces, so
+       you should rarely need such file conversions.
+
+       From version 2.00, 1mndiff 22malso recognizes patterns for optionally-signed
+       NaN (Not-a-Number):
+              NaN     SNaN    QNaN    NaNS    NaNQ    ?.0e+0  ??.0
+
+              +NaN    +SNaN   +QNaN   +NaNS   +NaNQ   +?.0e+0 +??.0
+
+              -NaN    -SNaN   -QNaN   -NaNS   -NaNQ   -?.0e+0 -??.0
+       and optionally-signed Infinity:
+              Inf     Infinity        +.+0e+0 +.+0
+
+              +Inf    +Infinity       +.+0e+0 +.+0
+
+              -Inf    -Infinity       -.-0e+0 -.-0
+
+       Lettercase is 4mnot24m significant in these values.
+
+       The rigorous programming rule for whether a field is a NaN or an Infin‐
+       ity is determined by these complex regular expressions (again, the line
+       breaks are for readability only):
+              "^[-+]?([QqSs]?[Nn][Aa][Nn][QqSs]?|
+                  [?]+[.][?0]+[DdEeQq][-+]?[0-9]+|
+                  [?]+[.][?0]+)$"
+              "^(-[Ii][Nn][Ff]|
+                  -[Ii][Nn][Ff][Ii][Nn][Ii][Tt][Yy]|
+                  -+[.][-]0+[DdEeQq][-+]?[0-9]+|
+                  -+[.][-]0+)$"
+              "^([+]?[Ii][Nn][Ff]|
+                  [+]?[Ii][Nn][Ff][Ii][Nn][Ii][Tt][Yy]|
+                  [+]+[.][-]0+[DdEeQq][-+]?[0-9]+|
+                  [+]+[.][-]0+)$"
+
+       Even though in numerical computations, a NaN is  never  equal  to  any‐
+       thing, even itself, for 1mndiff22m, fields that match a NaN pattern 4mare24m con‐
+       sidered equal.
+
+       Fields  that  match Infinity patterns are considered equal if they have
+       the same sign.
+
+       1mndiff 22mterminates with a success exit code (on UNIX, 0)  if  no  differ‐
+       ences  (subject  to the absolute and/or relative tolerances) are found.
+       Otherwise, it terminates with a failure exit code (on UNIX, 1).
+
+1mOPTIONS0m
+       Command-line options may be abbreviated to a unique leading prefix, and
+       letter case is ignored.
+
+       To avoid confusion with options, if a filename begins with a hyphen, it
+       must be disguised by a leading absolute  or  relative  directory  path,
+       e.g., 4m/tmp/-foo.dat24m or 4m./-foo.dat24m.
+
+       GNU-  and  POSIX-style  options of the form 1m--name 22mare also recognized:
+       they begin with two option prefix characters.
+
+       1m-?                22mDisplay brief usage information on  4mstderr24m  and  exit
+                         with  a success status code before processing any in‐
+                         put files.
+
+                         This is a synonym for 1m-help22m.
+
+       1m-abserr 4m22mabserr24m    Specify a maximum absolute difference  permitted  be‐
+                         fore  fields  are  regarded as different.  Unless the
+                         fields are all of the same approximate magnitude, you
+                         probably do not want to use this option.
+
+                         A zero value for this option  suppresses  reports  of
+                         absolute error differences.
+
+                         This option may be abbreviated 1m-a22m.
+
+                         For  readability, this option may also be called 1m-ab‐0m
+                         1msolute-error22m, or any unique prefix thereof.
+
+       1m-author           22mShow author information on 4mstderr24m  and  exit  with  a
+                         success  status  code  before  processing  any  input
+                         files.
+
+       1m-copyright        22mShow copyright information on 4mstderr24m and exit with  a
+                         success  status  code  before  processing  any  input
+                         files.
+
+       1m-fields 4m22mn1a-n1b,n2,n3a-n3b,...0m
+                         By default, all fields are compared, but this  option
+                         can specify a comma-separated list of numbers, and/or
+                         ranges, selecting the fields that are to be compared.
+
+                         Fields are numbered starting from 1.
+
+                         A  field range is a pair of numbers, separated by one
+                         or more hyphens  (minus  signs):  4-7  and  4--7  are
+                         equivalent to 4,5,6,7.
+
+                         To  prevent  long range-expansion loops, field ranges
+                         are restricted to a non-negative span of no more than
+                         100: 8-8 and 1-100 are acceptable, but  3-,  -5,  8-7
+                         and 1-101 all generate an error.
+
+       1m-help             22mDisplay  brief  usage  information on 4mstderr24m and exit
+                         with a success status code before processing any  in‐
+                         put files.
+
+                         This is a synonym for 1m-?22m.
+
+       1m-logfile 4m22mfilename24m Redirect  warning  and  error messages from 4mstderr24m to
+                         the indicated filename.  This option is provided  for
+                         user convenience on poorly-designed operating systems
+                         (e.g.,  IBM PC DOS) that fail to provide for redirec‐
+                         tion of 4mstderr24m to a specified file.
+
+                         This option can also be used for discarding messages,
+                         with, e.g., on UNIX systems, 1m-logfile 4m22m/dev/null.0m
+
+       1m-minwidth 4m22mnnn24m     Specify a minimum field width  required  for  numeric
+                         fields  containing  a  decimal point and/or exponent.
+                         If both such fields being compared are  shorter  than
+                         this, they are treated as equal.
+
+                         This  option  is  useful when fields contain relative
+                         error values given to only a few digits; such  values
+                         might differ widely between two files, but those dif‐
+                         ferences  can be made irrelevant by invoking this op‐
+                         tion.
+
+                         For readability, this option may also be called 1m-min‐0m
+                         1mimum-width22m, or any unique prefix thereof.
+
+       1m-outfile 4m22mfilename24m Redirect output from 4mstdout24m to  the  indicated  file‐
+                         name.   This  option is provided for user convenience
+                         on operating systems that fail to provide  for  redi‐
+                         rection of 4mstdout24m to a specified file.
+
+       1m-precision 4m22mnumber-of-bits0m
+                         Specify  the  number of bits in the significands used
+                         in multiple-precision arithmetic.  The  corresponding
+                         number  of  decimal digits is 4mfloor(24m 4mnumber-of-bits24m 4m/0m
+                         4mlg24m 4m10)24m 4m=24m 4mfloor(number-of-bits24m 4m/24m 4m3.32)24m.
+
+                         You can use the 1m-version 22moption to see the  value  of
+                         the  corresponding machine epsilon (the smallest num‐
+                         ber, which, when added to  one,  still  differs  from
+                         one).
+
+                         The  multiple-precision  arithmetic  library  used by
+                         1mndiff 22mincreases its working precision in multiples of
+                         a certain implementation-dependent size,  usually  64
+                         bits,  so  the  reported  machine epsilon may not de‐
+                         crease until 4mnumber-of-bits24m has been increased beyond
+                         the next multiple of that size.
+
+                         If 1mndiff 22mwas compiled without support  for  multiple-
+                         precision  arithmetic, use of this option will elicit
+                         a warning.
+
+       1m-quick            22mSuppress reading of the initialization  files,  4m$LIB‐0m
+                         4mDIR/.ndiffrc24m, 4m$HOME/.ndiffrc24m, and 4m./.ndiffrc24m.  4mLIBDIR0m
+                         represents  the name of the 1mndiff 22minstallation direc‐
+                         tory; it is not a  user-definable  environment  vari‐
+                         able.
+
+                         Normally, the contents of those files, if they exist,
+                         are  implicitly inserted at the beginning of the com‐
+                         mand line, with comments  removed  and  newlines  re‐
+                         placed  by spaces.  Thus, those files can contain any
+                         1mndiff 22moptions defined in this  documentation,  either
+                         one  option,  or option/value pair, per line, or with
+                         multiple options per line.  Empty  lines,  and  lines
+                         that  begin  with  optional  whitespace followed by a
+                         sharp (#) are comment lines that are discarded.
+
+                         If the initialization file contains backslashes, they
+                         must be doubled because the text  is  interpreted  by
+                         the shell before 1mndiff 22msees it.
+
+       1m-quiet            22mThe  maximum  absolute and relative errors, and their
+                         locations, in 4mmatching24m lines are tracked, and at ter‐
+                         mination, a two-line report with their values is nor‐
+                         mally printed on 4mstdout24m.  This option suppresses that
+                         report.
+
+                         This option may be abbreviated 1m-qui22m, 1m-qu22m, or 1m-q22m.
+
+       1m-relerr 4m22mrelerr24m    Specify a maximum relative difference  permitted  be‐
+                         fore  fields are regarded as different.  The relative
+                         error of two fields 4mx24m and 4my24m is defined to be:
+
+                         0                             if 4mx24m is identical to 4my24m,
+                                                       or else
+
+                         abs(4mx-y24m)/min(abs(4mx24m),abs(4my24m))   if 4mx24m and 4my24m are nonzero,
+                                                       or else
+
+                         4m124m                             if 4mx24m is zero, and 4my24m  is
+                                                       nonzero, or else
+
+                         4m124m                             if  4my24m is zero, and 4mx24m is
+                                                       nonzero, or else
+
+                         4m024m                             since both 4mx24m and 4my24m  are
+                                                       zero.
+
+                         This  complex  definition  of  relative error ensures
+                         that the results will be independent of the order  of
+                         the two input files on the command line.
+
+                         A  zero  value  for this option suppresses reports of
+                         relative error differences.
+
+                         For readability, this option may also be called 1m-rel‐0m
+                         1mative-error22m, or any unique prefix thereof.
+
+                         If neither 1m-abserr 22mnor  1m-relerr  22mis  specified,  then
+                         1m-relerr  4m22mx24m  is  assumed,  where  4mx24m  is  the larger of
+                         1.0e-15 and eight  times  the  machine  epsilon  (the
+                         smallest number whose sum with 1.0 still differs from
+                         1.0).
+
+                         If the specified relative error value is greater than
+                         or  equal to 1.0, it is multiplied by the machine ep‐
+                         silon.  Thus, you can specify  1m-relerr  4m22m1624m  to  allow
+                         relative errors of up to 4 bits (since 2^4 == 16).
+
+                         1mndiff  22mwill issue a warning if you specify a relative
+                         error value smaller than  the  machine  epsilon,  but
+                         will accept and use your specified value.
+
+       1m-separators 4m22mregexp0m
+                         The  argument  is  an  1mawk22m(1) regular expression that
+                         specifies an alternate set of  characters  separating
+                         fields in input lines.
+
+                         By  default, this is a single blank, which has a spe‐
+                         cial meaning in 1mawk22m(1): leading and  trailing  white‐
+                         space  (blanks and tabs) is first stripped, then runs
+                         of consecutive whitespace are collapsed to  a  single
+                         space,  and finally, the line is split into fields at
+                         the spaces.
+
+                         If the input files contain parenthesized complex num‐
+                         bers, or comma-separated numbers from  Fortran  list-
+                         directed  output, then you should specify 1m-separators0m
+                         4m'[24m 4m\t,()]'24m so that blanks, tabs, commas,  and  paren‐
+                         theses separate input fields.
+
+       1m-silent           22mSuppress  the  output of the difference lines on 4mstd‐0m
+                         4mout24m.
+
+                         Using both 1m-quiet 22mand 1m-silent 22mguarantees that nothing
+                         is printed on 4mstdout24m, but the  1mndiff  22mexit  code  can
+                         still  be  used for testing for a successful compari‐
+                         son.
+
+                         This option may be abbreviated 1m-s22m.
+
+       1m-version          22mShow version and precision information on 4mstderr24m  and
+                         exit with a success status code before processing any
+                         input files.
+
+                         The  machine  epsilon reported in this output may de‐
+                         pend on a preceding 1m-precision 4m22mnumber-of-bits24m  speci‐
+                         fication.
+
+       1m-www              22mShow  the  World-Wide Web master archive location for
+                         this program on 4mstderr24m and exit with a success status
+                         code before processing any input files.
+
+1mCAVEATS0m
+       This implementation of 1mndiff 22mcan be built with support for  double-pre‐
+       cision,  quadruple-precision,  or  multiple-precision  arithmetic.  The
+       1m-version 22moption reports the particular  choice  at  your  site.   Thus,
+       1mndiff  22mwill not correctly handle absolute and relative error tolerances
+       that are smaller than those corresponding to the machine epsilon in the
+       arithmetic for which it was built, and for that reason, installers  are
+       encouraged  to  build the multiple-precision version, so that users can
+       select any required precision.
+
+1mWISH LIST0m
+       It would be nice to have 1mndiff22m's abilities incorporated  into  the  GNU
+       1mdiff22m(1)  program;  that  way, numeric fields could be successfully com‐
+       pared even in files with inserted or deleted lines, and much of the en‐
+       tire computing world could benefit.
+
+       Perhaps some community-minded and clever reader of  this  documentation
+       will  take  up this challenge, and present the Free Software Foundation
+       with an improved 1mdiff22m(1) implementation that offers support for  toler‐
+       ant  differencing of numeric files, using 1mndiff 22mas a design model, sam‐
+       ple implementation, and testbed!
+
+       Ideally, such an improved 1mdiff22m(1) implementation should handle  numbers
+       of  4marbitrary24m  precision,  allowing  comparisons of numeric output from
+       systems that support high-precision arithmetic, such as Lisp  and  sym‐
+       bolic algebra languages.  In addition, it might choose to do its arith‐
+       metic in decimal floating-point, so as to avoid inaccuracies introduced
+       by vendor-dependent libraries for decimal-to-native-base number conver‐
+       sion.
+
+       The  1mawk22m(1)  prototype  version of 1mndiff 22msupports only double-precision
+       arithmetic; the C version is more flexible.
+
+1mFILES0m
+       In the following, 4mLIBDIR24m represents the name of the 1mndiff  22minstallation
+       directory;  it  is not a user-definable environment variable.  If 1mndiff0m
+       has been installed properly at your site, the value of 4mLIBDIR24m is
+              /usr/local/share/ndiff
+
+       $LIBDIR/.ndiffrc   System-specific initialization file containing  cus‐
+                          tomized 1mndiff 22mcommand-line options.
+
+       $HOME/.ndiffrc     User-specific  initialization  file  containing cus‐
+                          tomized 1mndiff 22mcommand-line options.
+
+       ./.ndiffrc         Current-directory-specific initialization file  con‐
+                          taining customized 1mndiff 22mcommand-line options.
+
+       $LIBDIR/ndiff.awk  1mawk22m(1) program invoked by 1mndiff22m.  This file will not
+                          be installed if the C version of 1mndiff 22mwas built.
+
+1mSEE ALSO0m
+       1mawk22m(1), 1mbawk22m(1), 1mcmp22m(1), 1mdiff22m(1), 1mgawk22m(1), 1mmawk22m(1), 1mnawk22m(1), 1mspiff22m(1).
+
+1mAUTHOR0m
+       Nelson H. F. Beebe
+       Center for Scientific Computing
+       University of Utah
+       Department of Mathematics, 322 INSCC
+       155 S 1400 E RM 233
+       Salt Lake City, UT 84112-0090
+       USA
+       Email: beebe@math.utah.edu, beebe@acm.org,
+              beebe@computer.org, beebe@ieee.org (Internet)
+       WWW URL: http://www.math.utah.edu/~beebe
+       Telephone: +1 801 581 5254
+       FAX: +1 801 585 1640, +1 801 581 4148
+
+1mAVAILABILITY0m
+       1mndiff 22mis freely available; its master distribution can be found at
+
+              ftp://ftp.math.utah.edu/pub/misc/
+              http://www.math.utah.edu/pub/misc/
+
+       in the file 4mndiff-x.yy.tar.gz24m where 4mx.yy24m is the current version.  Other
+       distribution formats are usually available at the same location.
+
+       That  site  is  mirrored to several other Internet archives, so you may
+       also be able to find it elsewhere on the Internet;  try  searching  for
+       the  string  4mndiff24m at one or more of the popular Web search sites, such
+       as
+
+              http://altavista.digital.com/
+              http://search.microsoft.com/us/default.asp
+              http://www.dejanews.com/
+              http://www.dogpile.com/index.html
+              http://www.euroseek.net/page?ifl=uk
+              http://www.excite.com/
+              http://www.go2net.com/search.html
+              http://www.google.com/
+              http://www.hotbot.com/
+              http://www.infoseek.com/
+              http://www.inktomi.com/
+              http://www.lycos.com/
+              http://www.northernlight.com/
+              http://www.snap.com/
+              http://www.stpt.com/
+              http://www.yahoo.com/
+
+1mCOPYRIGHT0m
+       ########################################################################
+       ########################################################################
+       ########################################################################
+       ###                                                                  ###
+       ### ndiff: compare putatively similar files, ignoring small numeric  ###
+       ###        differences                                               ###
+       ###                                                                  ###
+       ###              Copyright (C) 2000 Nelson H. F. Beebe               ###
+       ###                                                                  ###
+       ### This program is covered by the GNU General Public License (GPL), ###
+       ### version 2 or later, available as the file COPYING in the program ###
+       ### source distribution, and on the Internet at                      ###
+       ###                                                                  ###
+       ###               ftp://ftp.gnu.org/gnu/GPL                          ###
+       ###                                                                  ###
+       ###               http://www.gnu.org/copyleft/gpl.html               ###
+       ###                                                                  ###
+       ### This program is free software; you can redistribute it and/or    ###
+       ### modify it under the terms of the GNU General Public License as   ###
+       ### published by the Free Software Foundation; either version 2 of   ###
+       ### the License, or (at your option) any later version.              ###
+       ###                                                                  ###
+       ### This program is distributed in the hope that it will be useful,  ###
+       ### but WITHOUT ANY WARRANTY; without even the implied warranty of   ###
+       ### MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the    ###
+       ### GNU General Public License for more details.                     ###
+       ###                                                                  ###
+       ### You should have received a copy of the GNU General Public        ###
+       ### License along with this program; if not, write to the Free       ###
+       ### Software Foundation, Inc., 59 Temple Place, Suite 330, Boston,   ###
+       ### MA 02111-1307 USA.                                               ###
+       ########################################################################
+       ########################################################################
+       ########################################################################
+
+Version 2.00                   09 December 2000                       4mNDIFF24m(1)

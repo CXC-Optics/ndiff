@@ -42,6 +42,7 @@
 
 ### This value is set at configure time in the output ndiff.sh file:
 AWK=@AWK@
+EGREP=@EGREP@
 
 ### Special check for developer: files in local directory override
 ### installed files.
@@ -304,7 +305,7 @@ done
 
 if test -n "$initfiles"
 then
-	processcommandline `cat $initfiles /dev/null 2>/dev/null | egrep -v '^[ 	]*#.*$' `
+	processcommandline `cat $initfiles /dev/null 2>/dev/null | $EGREP -v '^[ 	]*#.*$' `
 fi
 
 processcommandline "$@"
