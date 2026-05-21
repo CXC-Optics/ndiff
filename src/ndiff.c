@@ -149,10 +149,6 @@
 
 #include "ndiff.h"
 
-#if !defined(DATE)
-#define DATE "unknown"
-#endif
-
 #if !defined(VERSION)
 #define VERSION "unknown"
 #endif
@@ -1517,8 +1513,8 @@ opt_version(const char *next_arg)
 
     t = fp_to_string(Macheps, 3);
     (void)fprintf(stderr,
-		  "Version %s of [%s] [%s: epsilon = %s]\n",
-		  VERSION, DATE, ARITHMETIC, t);
+		  "Version %s [%s: epsilon = %s]\n",
+		  VERSION, ARITHMETIC, t);
     awk_free_string(t);
     Done = 1;
     return (0);

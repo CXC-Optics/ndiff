@@ -42,13 +42,12 @@ while [ $test_num -le $num_tests ]; do
     # Verify results
     failed=0
 
-    # Process expected files for placeholders (@VERSION@, @DATE@)
+    # Process expected files for placeholders (@VERSION@)
     real_expected_err="tests/$d.exp.err"
     real_expected_out="tests/$d.exp.out"
 
-    sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$DATE/g" "$expected_err" > "$real_expected_err"
-    sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$DATE/g" "$expected_out" > "$real_expected_out"
-
+    sed -e "s/@VERSION@/$VERSION/g" "$expected_err" > "$real_expected_err"
+    sed -e "s/@VERSION@/$VERSION/g" "$expected_out" > "$real_expected_out"
     if ! cmp -s "$real_expected_err" "$actual_err"; then
         failed=1
         expected_to_show="$real_expected_err"

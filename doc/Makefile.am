@@ -12,7 +12,6 @@ docs: $(%C%_DOCFILES)
 		-e 's%@LIBDIR@%$(ndiffdatadir)%g' \
 		-e 's%@BINDIR@%$(bindir)%g' \
 		-e 's%@VERSIONREGEXP@%$(VERSION)%g' \
-		-e 's%@DATE@%$(DATE)%g' \
 		-e 's%^\#! /bin/sh%\#! $(SHELL)%'
 
 %D%/ndiff.html: %D%/ndiff.man

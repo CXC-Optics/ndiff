@@ -6,9 +6,8 @@ AM_TESTS_ENVIRONMENT = \
 	srcdir='$(top_srcdir)' \
 	builddir='$(top_builddir)' \
 	CHECKOKAY='@CHECKOKAY@' \
-	VERSION='$(VERSION)' \
-	DATE='$(DATE)'; \
-	export srcdir builddir CHECKOKAY VERSION DATE;
+	VERSION='$(VERSION)'; \
+	export srcdir builddir CHECKOKAY VERSION;
 
 # The test runner depends on the ndiff binary
 %D%/run-tests.log: $(top_builddir)/src/ndiff

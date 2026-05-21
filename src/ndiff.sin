@@ -278,7 +278,7 @@ version()
     ## Handle the -version option
 
     cat 1>&2 <<EOF
-Version @VERSION@ of [@DATE@]
+Version @VERSION@
 EOF
 }
 
