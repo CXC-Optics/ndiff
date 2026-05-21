@@ -699,7 +699,6 @@ fp_assign(fp_t * result, fp_t a)
 #endif
 }
 
-
 static void
 fp_clear(fp_t a)
 {
@@ -709,6 +708,8 @@ fp_clear(fp_t a)
 
 #if HAVE_GMP
     mpf_clear(a);
+#else
+    (void)a;
 #endif
 }
 
@@ -1237,6 +1238,7 @@ opt_author(const char *next_arg)
 	(const char *)NULL,
     };
 
+    (void)next_arg;
     print_lines(stderr, lines);
     Done = 1;
     return (0);
@@ -1289,6 +1291,7 @@ opt_copyright(const char *next_arg)
 	(const char *)NULL
     };
 
+    (void)next_arg;
     print_lines(stderr, lines);
     Done = 1;
     return (0);
@@ -1330,6 +1333,7 @@ opt_help(const char *next_arg)
 	(const char *)NULL
     };
 
+    (void)next_arg;
     print_lines(stderr, lines);
     Done = 1;
     return (0);
@@ -1423,6 +1427,7 @@ opt_quick(const char *next_arg)
       arguments consumed.
     *******************************************************************/
 
+    (void)next_arg;
     return (0);			/* TO DO: complete this complex function */
 }
 
@@ -1435,6 +1440,7 @@ opt_quiet(const char *next_arg)
       arguments consumed.
     *******************************************************************/
 
+    (void)next_arg;
     QUIET = 1;
     return (0);
 }
@@ -1501,6 +1507,7 @@ opt_silent(const char *next_arg)
       arguments consumed.
     *******************************************************************/
 
+    (void)next_arg;
     SILENT = 1;
     return (0);
 }
@@ -1515,6 +1522,7 @@ opt_version(const char *next_arg)
     *******************************************************************/
     const char *t;
 
+    (void)next_arg;
     machine_epsilon(&Macheps);
 
     t = fp_to_string(Macheps, 3);
@@ -1542,6 +1550,7 @@ opt_www(const char *next_arg)
 	(const char *)NULL,
     };
 
+    (void)next_arg;
     print_lines(stderr, lines);
     Done = 1;
     return (0);
