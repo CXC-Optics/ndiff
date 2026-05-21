@@ -275,7 +275,7 @@ _awk_match(const char *source, regexp * compiled_regexp)
 
     if (regexec(compiled_regexp, source))
     {
-	RSTART = 1 + (size_t) (compiled_regexp->startp[0] - source);
+	RSTART = (awk_int_t)(1 + (size_t) (compiled_regexp->startp[0] - source));
 	RLENGTH =
 	    (awk_int_t) (compiled_regexp->endp[0] -
 			 compiled_regexp->startp[0]);
@@ -285,7 +285,7 @@ _awk_match(const char *source, regexp * compiled_regexp)
 	RSTART = 0;
 	RLENGTH = -1;
     }
-    return (RSTART);
+    return ((int)RSTART);
 }
 
 
@@ -627,7 +627,7 @@ awk_getline(const char *infile, const char **line)
 		if (buffer == (char *)NULL)
 		    _awk_error("getline(): out of memory");
 	    }
-	    buffer[len_buffer++] = c;
+	    buffer[len_buffer++] = (char)c;
 	}
 	if (buffer != (char*)NULL)
 	    buffer[len_buffer] = '\0';
@@ -783,7 +783,7 @@ awk_match(const char *source, const char *regular_expression)
 
     regfree(compiled_regexp);
 
-    return (RSTART);
+    return ((int)RSTART);
 }
 
 
@@ -1018,7 +1018,7 @@ awk_tolower(const char *s)
     for (u = (char *)t; *u; ++u)
     {
 	if (isupper(*u))
-	    *u = tolower(*u);
+	    *u = (char)tolower(*u);
     }
 
     return (t);
@@ -1041,7 +1041,7 @@ awk_toupper(const char *s)
     for (u = (char *)t; *u; ++u)
     {
 	if (islower(*u))
-	    *u = toupper(*u);
+	    *u = (char)toupper(*u);
     }
 
     return (t);

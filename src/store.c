@@ -9,5 +9,5 @@
 void
 store(fp_t *x)
 {
-
+    (void)x;
 }
