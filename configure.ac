@@ -2,7 +2,7 @@ dnl Copyright (C) 2000 Nelson H. F. Beebe
 dnl See the file ndiff.sin for a full copyright notice.
 dnl
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT([ndiff], [2.01], [beebe@math.utah.edu])
+AC_INIT([ndiff], [2.02], [beebe@math.utah.edu])
 AC_CONFIG_AUX_DIR([build-aux])
 AM_INIT_AUTOMAKE([ foreign subdir-objects silent-rules color-tests parallel-tests ])
 AC_CONFIG_SRCDIR([src/ndiff.c])
