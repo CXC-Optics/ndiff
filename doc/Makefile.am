@@ -14,22 +14,46 @@ docs: $(%C%_DOCFILES)
 		-e "s%\@VERSION\@%$(VERSION)%g" \
 		-e "s%^\#! /bin/sh%\#! $(SHELL)%"
 
+if HAVE_MAN2HTML
 %D%/ndiff.html: %D%/ndiff.man
 	$(MAN2HTML) $(MAN2HTMLFLAGS) $< > %D%/ndiff.tmp
 	$(%C%_SEDCMD) < %D%/ndiff.tmp > $@
 	-rm %D%/ndiff.tmp
+else
+%D%/ndiff.html:
+	@echo "Error: man2html is required to build HTML documentation, but it was not found."
+	@exit 1
+endif
 
 %D%/ndiff.man: %D%/ndiff.man.in
 	$(%C%_SEDCMD) < $< > $@
 
+if HAVE_DITROFF
 %D%/ndiff.ps: %D%/ndiff.man
 	$(%C%_SEDCMD) $< | $(DITROFF) -Tps -man - > $@
+else
+%D%/ndiff.ps:
+	@echo "Error: ditroff or groff is required to build PS documentation, but neither was found."
+	@exit 1
+endif
 
+if HAVE_DISTILL
 %D%/ndiff.pdf: %D%/ndiff.ps
 	$(DISTILL) $< $@
+else
+%D%/ndiff.pdf:
+	@echo "Error: ps2pdf (DISTILL) is required to build PDF documentation, but it was not found."
+	@exit 1
+endif
 
+if HAVE_NROFF
 %D%/ndiff.txt: %D%/ndiff.man
 	$(%C%_SEDCMD) $< | $(NROFF) -man - | col -b | expand > $@
+else
+%D%/ndiff.txt:
+	@echo "Error: nroff or groff is required to build TXT documentation, but neither was found."
+	@exit 1
+endif
 
 EXTRA_DIST +=					\
 	$(%C%_DOCFILES)				\
