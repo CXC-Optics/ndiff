@@ -35,17 +35,13 @@ AC_PROG_SED
 AC_PROG_LN_S
 AC_PROG_MKDIR_P
 
-AC_CHECK_PROGS(MAN2HTML, man2html)
-AM_CONDITIONAL([HAVE_MAN2HTML], [test -n "$MAN2HTML"])
+AM_MISSING_PROG(MAN2HTML, man2html)
 
-AC_CHECK_PROGS(DISTILL, [ps2pdf])
-AM_CONDITIONAL([HAVE_DISTILL], [test -n "$DISTILL"])
+AM_MISSING_PROG(DISTILL, [ps2pdf])
 
-AC_CHECK_PROGS(DITROFF, [ditroff groff])
-AM_CONDITIONAL([HAVE_DITROFF], [test -n "$DITROFF"])
+AC_CHECK_PROGS(DITROFF, [ditroff groff], [${am_missing_run}ditroff])
 
-AC_CHECK_PROGS(NROFF, [nroff groff])
-AM_CONDITIONAL([HAVE_NROFF], [test -n "$NROFF"])
+AC_CHECK_PROGS(NROFF, [nroff groff], [${am_missing_run}nroff])
 
 dnl Checks for header files.
 AC_CHECK_HEADERS(ctype.h limits.h stddef.h stdio.h stdlib.h string.h)
