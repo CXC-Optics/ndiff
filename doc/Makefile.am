@@ -7,24 +7,27 @@ ps: %D%/ndiff.ps
 txt: %D%/ndiff.txt
 docs: $(%C%_DOCFILES)
 
-%C%_SEDCMD = $(SED) -e 's%AWK=.*$$%AWK=$(AWK)%' \
-		-e 's%LIBDIR=/.*$$%LIBDIR=$(ndiffdatadir)%' \
-		-e 's%@LIBDIR@%$(ndiffdatadir)%g' \
-		-e 's%@BINDIR@%$(bindir)%g' \
-		-e 's%@VERSIONREGEXP@%$(VERSION)%g' \
-		-e 's%^\#! /bin/sh%\#! $(SHELL)%'
+%C%_SEDCMD = $(SED) -e "s%AWK=.*$$%AWK=$(AWK)%" \
+		-e "s%LIBDIR=/.*$$%LIBDIR=$(ndiffdatadir)%" \
+		-e "s%\@LIBDIR\@%$(ndiffdatadir)%g" \
+		-e "s%\@BINDIR\@%$(bindir)%g" \
+		-e "s%\@VERSION\@%$(VERSION)%g" \
+		-e "s%^\#! /bin/sh%\#! $(SHELL)%"
 
 %D%/ndiff.html: %D%/ndiff.man
 	$(MAN2HTML) $(MAN2HTMLFLAGS) $<
-	mv %D%/ndiff.html %D%/ndiff.tmp
-	$(%C%_SEDCMD) < %D%/ndiff.tmp > %D%/ndiff.html
+	mv $@ %D%/ndiff.tmp
+	$(%C%_SEDCMD) < %D%/ndiff.tmp > $@
 	-rm %D%/ndiff.tmp
+
+%D%/ndiff.man: %D%/ndiff.man.in
+	$(%C%_SEDCMD) < $< > $@
 
 %D%/ndiff.ps: %D%/ndiff.man
 	$(%C%_SEDCMD) $< | $(DITROFF) -Tps -man - > $@
 
 %D%/ndiff.pdf: %D%/ndiff.ps
-	$(DISTILL) $<
+	$(DISTILL) $< $@
 
 %D%/ndiff.txt: %D%/ndiff.man
 	$(%C%_SEDCMD) $< | $(NROFF) -man - | col -b | expand > $@

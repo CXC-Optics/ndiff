@@ -2,7 +2,7 @@
 .\" ====================================================================
 .\"  @Troff-man-file{
 .\"     author          = "Nelson H. F. Beebe",
-.\"     version         = "2.00",
+.\"     version         = "@VERSION@",
 .\"     date            = "10 December 2000",
 .\"     time            = "07:52:03 MST",
 .\"     filename        = "ndiff.man",
@@ -36,7 +36,7 @@
 .\"  }
 .\" ====================================================================
 .\" ====================================================================
-.TH NDIFF 1 "09 December 2000" "Version 2.00"
+.TH NDIFF 1 "09 December 2000" "Version @VERSION@"
 .hw white-space
 .\"=====================================================================
 .SH NAME
@@ -287,7 +287,7 @@ implementations do not output floating-point
 numbers with embedded spaces, so you should rarely
 need such file conversions.
 .PP
-From version 2.00,
+From version @VERSION@,
 .B ndiff
 also recognizes patterns for optionally-signed NaN (Not-a-Number):
 .RS

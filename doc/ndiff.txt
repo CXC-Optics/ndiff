@@ -99,7 +99,7 @@
        tations  do  not output floating-point numbers with embedded spaces, so
        you should rarely need such file conversions.
 
-       From version 2.00, 1mndiff 22malso recognizes patterns for optionally-signed
+       From version 2.02, 1mndiff 22malso recognizes patterns for optionally-signed
        NaN (Not-a-Number):
               NaN     SNaN    QNaN    NaNS    NaNQ    ?.0e+0  ??.0
 
@@ -498,4 +498,4 @@
        ########################################################################
        ########################################################################
 
-Version 2.00                   09 December 2000                       4mNDIFF24m(1)
+Version 2.02                   09 December 2000                       4mNDIFF24m(1)

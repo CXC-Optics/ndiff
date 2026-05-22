@@ -9,10 +9,6 @@ AC_CONFIG_SRCDIR([src/ndiff.c])
 
 AC_CONFIG_HEADERS([config.h])
 
-VERSION=2.01
-VERSIONREGEXP=2[[.]]01
-AC_SUBST(VERSIONREGEXP)
-
 dnl Checks for package options.
 AC_ARG_WITH(gmp,
 	[  --with-gmp              use GNU multiple-precision floating-point library],
@@ -40,7 +36,7 @@ AC_PROG_LN_S
 AC_PROG_MKDIR_P
 AC_CHECK_PROGS(MAN2HTML,       man2html)
 
-AC_CHECK_PROGS(DISTILL,                [distill ps2pdf])
+AC_CHECK_PROGS(DISTILL,                [ps2pdf])
 AC_CHECK_PROGS(DITROFF,                [ditroff groff])
 
 AC_PATH_PROGS(SH,		[sh ksh bash])
