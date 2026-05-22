@@ -4,7 +4,7 @@ noinst_LIBRARIES =
 nodist_bin_SCRIPTS =
 dist_ndiffdata_DATA =
 man_MANS =
-EXTRA_DIST = build-aux
+EXTRA_DIST =
 CLEANFILES =
 
 # Modern Automake flags

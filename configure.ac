@@ -6,6 +6,7 @@ AC_INIT([ndiff], [2.02], [opticsoft@head.cfa.harvard.edu])
 AC_CONFIG_AUX_DIR([build-aux])
 AM_INIT_AUTOMAKE([ foreign subdir-objects silent-rules color-tests parallel-tests check-news ])
 AC_CONFIG_SRCDIR([src/ndiff.c])
+AC_REQUIRE_AUX_FILE([tap-driver.sh])
 
 AC_CONFIG_HEADERS([config.h])
 
