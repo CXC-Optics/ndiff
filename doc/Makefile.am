@@ -15,8 +15,7 @@ docs: $(%C%_DOCFILES)
 		-e "s%^\#! /bin/sh%\#! $(SHELL)%"
 
 %D%/ndiff.html: %D%/ndiff.man
-	$(MAN2HTML) $(MAN2HTMLFLAGS) $<
-	mv $@ %D%/ndiff.tmp
+	$(MAN2HTML) $(MAN2HTMLFLAGS) $< > %D%/ndiff.tmp
 	$(%C%_SEDCMD) < %D%/ndiff.tmp > $@
 	-rm %D%/ndiff.tmp
 
@@ -32,4 +31,10 @@ docs: $(%C%_DOCFILES)
 %D%/ndiff.txt: %D%/ndiff.man
 	$(%C%_SEDCMD) $< | $(NROFF) -man - | col -b | expand > $@
 
-EXTRA_DIST += $(%C%_DOCFILES) %D%/ndiff.man %D%/ndiff.sok %D%/README.AWK %D%/README.QUAD
+EXTRA_DIST +=					\
+	$(%C%_DOCFILES)				\
+	%D%/ndiff.man				\
+	%D%/ndiff.man.in			\
+	%D%/ndiff.sok				\
+	%D%/README.AWK				\
+	%D%/README.QUAD
