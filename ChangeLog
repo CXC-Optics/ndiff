@@ -1,5 +1,19 @@
-%% /u/sy/beebe/src/ndiff/ndiff-2.00/ChangeLog, Sun Dec 10 09:21:44 2000
-%% Edit by Nelson H. F. Beebe <beebe@math.utah.edu>
+2026-05-21  Diab Jerius <djerius@cfa.harvard.edu>
+	* Release 2.02
+
+	* build:
+		* updated to use both autoconf and autmake
+		* various code tweaks to satisfy stricter compiler
+		  warnings
+		* configure distinguishes between long double precisions
+		  of 64 and 128 bits
+
+	* tests:
+		* test data are store hierarchically.
+		* tests use TAP protocol; errors result in test failure
+		* new tests for 64bit long doubles
+
+	* SPDX compatible license annotations
 
 2025-04-11  Diab Jerius <djerius@cfa.harvard.edu>
 	* Release 2.01
