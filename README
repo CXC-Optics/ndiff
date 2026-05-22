@@ -1,0 +1,12 @@
+This is a fork of the original ndiff package by Nelson H. F. Beebe.
+
+This fork
+
+  * updates the build to use automake
+  * modernizes the test suite to use the automake TAP protocol support
+  * adds SPDX compliant license annotations
+  * distinguishes between 64bit and 128bit long doubles
+  * exits with error if one or more of the input files is not
+    specified
+
+The original README is in README.beebe
